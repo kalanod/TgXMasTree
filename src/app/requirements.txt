@@ -1,0 +1,10 @@
+alembic>=1.16,<2
+boto3>=1.40,<2
+cryptography>=45,<49
+fastapi>=0.116,<1
+Jinja2>=3.1,<4
+psycopg[binary]>=3.2,<4
+qrcode==8.2
+SQLAlchemy>=2.0,<2.1
+uvicorn>=0.35,<1
+websockets>=15,<17

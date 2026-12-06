@@ -1,0 +1,347 @@
+@font-face {
+    font-family: "Marck Script";
+    src: url("/static/scene/fonts/MarckScript-Regular.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+:root {
+    color-scheme: dark;
+    color: #f7ebd8;
+    background: #101911;
+    font: 16px/1.5 system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    min-width: 280px;
+    margin: 0;
+}
+
+.room-backdrop {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.room-art {
+    position: absolute;
+    top: 50%;
+    left: calc((100% - max(100%, 100svh * var(--room-ratio))) * var(--room-crop, .24));
+    width: max(100%, 100svh * var(--room-ratio));
+    height: max(100%, 100vw / var(--room-ratio));
+    transform: translateY(-50%);
+}
+
+.room-backdrop::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #080c101c, transparent 46%, #0a100e35);
+    content: "";
+}
+
+.window-snow__flake { fill: #e6f4ff; }
+
+.room-lamp {
+    opacity: .53;
+    animation: room-lamp-glow 8s ease-in-out infinite;
+}
+
+@keyframes room-lamp-glow {
+    0%, 100% { opacity: .39; }
+    24% { opacity: .69; }
+    43% { opacity: .50; }
+    66% { opacity: .76; }
+    84% { opacity: .55; }
+}
+
+.scene {
+    --scene-bottom: 2rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(15rem, 26vw, 19rem);
+    grid-template-areas: "tree card";
+    align-items: center;
+    justify-items: center;
+    column-gap: clamp(1.5rem, 4vw, 5rem);
+    position: relative;
+    width: min(100%, 91rem);
+    min-height: 100svh;
+    padding: 0 clamp(1.5rem, 6vw, 6rem) var(--scene-bottom);
+    margin-inline: auto;
+}
+
+h2 {
+    font-family: "Marck Script", Georgia, serif;
+    font-weight: 400;
+    line-height: 1.16;
+    margin: 0;
+}
+
+.tree-stage {
+    grid-area: tree;
+    position: relative;
+    align-self: start;
+    width: min(100%, calc((100svh - var(--scene-bottom)) * 2 / 3));
+    aspect-ratio: 2 / 3;
+    isolation: isolate;
+}
+
+.tree-stage::before {
+    position: absolute;
+    inset: auto 7% 0;
+    height: 7%;
+    background: radial-gradient(ellipse, #060904cc, transparent 70%);
+    content: "";
+}
+
+.tree, .tree__image, .garland, .ornaments {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.tree {
+    transform-origin: 50% 99%;
+    animation: sway 8.5s ease-in-out infinite;
+}
+
+.tree__image {
+    display: block;
+    filter: drop-shadow(0 10px 24px #040b06aa);
+}
+
+.garland { overflow: visible; }
+
+.garland > path {
+    fill: none;
+    stroke: #1b2217;
+    stroke-width: 4;
+    stroke-linecap: round;
+    filter: drop-shadow(0 1px 1px #e6d3aa32);
+}
+
+.bulb-halo {
+    opacity: .63;
+    animation: halo-breathe var(--halo-period) ease-in-out infinite;
+    animation-delay: var(--halo-delay);
+}
+
+.bulb-glass {
+    animation: shimmer var(--bulb-period) ease-in-out infinite;
+    animation-delay: var(--bulb-delay);
+}
+
+.ornament {
+    position: absolute;
+    left: var(--slot-x);
+    top: var(--slot-y);
+    width: calc(var(--diameter) * var(--ornament-scale, 1));
+    transform: translateX(-50%);
+    transition: width 420ms ease-out;
+}
+
+.ornaments--shrinking .ornament { transition: none; }
+
+.ornaments { isolation: isolate; }
+
+.ornament-effects {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.ornament-effects .ornament { transition: none; }
+
+.ornament-burst, .ornament-particle { position: absolute; }
+
+.ornament-particle {
+    left: calc(var(--particle-size) * -.5);
+    top: calc(var(--particle-size) * -.5);
+    width: var(--particle-size);
+    height: var(--particle-size);
+    border-radius: 50%;
+    background: var(--particle-color);
+    box-shadow: 0 0 5px var(--particle-color);
+}
+
+.ornament-particle--confetti {
+    height: calc(var(--particle-size) * .62);
+    border-radius: 1px;
+    box-shadow: none;
+}
+
+.ornament[data-arrival] .ornament__glass {
+    animation: ornament-appear 420ms ease-out both;
+}
+
+.ornament[data-arrival="replace"] .ornament__glass { animation-duration: 320ms; }
+
+@keyframes ornament-appear {
+    0% { opacity: .15; transform: scale(.74); }
+    64% { opacity: 1; transform: scale(1.035); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+.ornament__pendulum {
+    position: relative;
+    padding-top: 21%;
+    transform-origin: 50% 0;
+    animation: swing 5.2s ease-in-out infinite;
+    animation-delay: var(--phase);
+}
+
+.ornament__cap {
+    position: absolute;
+    top: 0;
+    left: 36%;
+    width: 28%;
+    height: 28%;
+    border-radius: 35% 35% 15% 15%;
+    background: repeating-linear-gradient(90deg, #81613c, #eac78b 24%, #b3834d 39%);
+    box-shadow: 0 1px 5px #1c120dce;
+}
+
+.ornament__glass {
+    position: relative;
+    overflow: hidden;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #354d33;
+    border: 2px solid #e8c999d9;
+    box-shadow: 0 4px 10px #050604b5, 0 0 0 1px #20150f80;
+}
+
+.ornament__glass img, .ornament__glass video, .ornament__glass::after {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.ornament__glass video { opacity: 0; pointer-events: none; }
+.ornament__glass video.is-playing { opacity: 1; }
+
+.ornament__number {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translate(-50%, -20%);
+    z-index: 1;
+    min-width: 1.65em;
+    padding: .12em .3em;
+    border: 1px solid #f1d7a1;
+    border-radius: 999px;
+    color: #fff3da;
+    background: #15231d;
+    font: 700 clamp(.72rem, 1.4svh, .95rem)/1.1 system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    box-shadow: 0 1px 5px #000b;
+}
+
+.ornaments[data-moderating] .ornament__number { display: block; }
+
+.ornament__glass::after {
+    background:
+        radial-gradient(ellipse at 29% 17%, #fff8df55, transparent 42%),
+        radial-gradient(circle at 45% 36%, transparent 52%, #150c135e 100%);
+    content: "";
+}
+
+.card {
+    grid-area: card;
+    align-self: start;
+    z-index: 1;
+    width: 100%;
+    margin-block-start: 2rem;
+    padding: clamp(1.45rem, 2.1vw, 1.9rem);
+    border: 1px solid #eed39ea3;
+    border-radius: 1.15rem;
+    color: #f7ebd8;
+    background: #18251df2;
+    box-shadow: 0 12px 48px #0a0a07a6;
+}
+
+.card h2 { font-size: clamp(1.95rem, 2.45vw, 2.3rem); color: #fae7bc; }
+.card p { margin: .75rem 0 1.15rem; color: #e0d3bd; }
+.card code {
+    display: block;
+    padding: .8rem 1rem;
+    overflow-wrap: anywhere;
+    border: 1px solid #c1a47755;
+    border-radius: .45rem;
+    color: #fff3d4;
+    background: #0c180f;
+    font-size: .86rem;
+}
+
+a { color: #f3cb8b; }
+a:focus-visible { outline: 2px solid #ffe6aa; outline-offset: 5px; }
+.card .preview { margin: 1.1rem 0 0; font-size: .9rem; }
+
+.bot-link {
+    display: grid;
+    justify-items: start;
+    gap: .75rem;
+    overflow-wrap: anywhere;
+}
+
+.qr {
+    display: block;
+    width: min(100%, 11rem);
+    height: auto;
+    aspect-ratio: 1;
+    background: #fff;
+}
+
+@keyframes sway {
+    0%, 100% { transform: rotate(-.8deg); }
+    50% { transform: rotate(.8deg); }
+}
+
+@keyframes swing {
+    0%, 100% { transform: rotate(4deg); }
+    50% { transform: rotate(-4deg); }
+}
+
+@keyframes shimmer {
+    0%, 100% { opacity: .75; }
+    55% { opacity: 1; }
+}
+
+@keyframes halo-breathe {
+    0%, 100% { opacity: .3; }
+    34% { opacity: .97; }
+    63% { opacity: .51; }
+    81% { opacity: .72; }
+}
+
+@media (max-width: 760px) {
+    .room-art { --room-crop: .045; }
+    .scene {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "tree" "card";
+        align-content: start;
+        gap: 1.25rem;
+        padding-inline: 1rem;
+    }
+    .tree-stage { max-width: 28rem; }
+    .card { width: min(100%, 27rem); margin-block-start: 0; text-align: center; }
+    .bot-link { justify-items: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tree, .ornament__pendulum, .bulb-glass, .bulb-halo { animation: none; }
+    .ornament { transition: none; }
+    .ornament-effects { display: none; }
+    .ornament[data-arrival] .ornament__glass { animation: none; }
+    .room-lamp { animation: none; }
+}

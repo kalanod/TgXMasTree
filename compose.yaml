@@ -1,0 +1,118 @@
+x-app-image: &app-image
+  image: ${COMPOSE_PROJECT_NAME}-app:local
+  pull_policy: build
+  build:
+    context: .
+    dockerfile: src/app/Dockerfile
+
+services:
+  init-secrets:
+    <<: *app-image
+    user: "0:0"
+    command: ["python", "-m", "app.bootstrap.secrets"]
+    volumes:
+      - db-admin:/run/tgtree/db-admin
+      - db-migration:/run/tgtree/db-migration
+      - app-secrets:/run/tgtree/app
+      - bot-secret:/run/tgtree/bot
+      - s3-identity:/run/tgtree/s3
+
+  db:
+    image: postgres:17-alpine
+    networks: [storage]
+    environment:
+      POSTGRES_DB: tgtree
+      POSTGRES_PASSWORD_FILE: /run/tgtree/db-admin/password
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - db-admin:/run/tgtree/db-admin:ro
+    depends_on:
+      init-secrets:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "tgtree"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.55
+    networks: [storage]
+    command:
+      - mini
+      - -dir=/data
+      - -ip.bind=0.0.0.0
+      - -s3.config=/run/tgtree/s3/identities.json
+      - -admin.ui=false
+      - -webdav=false
+    volumes:
+      - media-data:/data
+      - s3-identity:/run/tgtree/s3:ro
+    depends_on:
+      init-secrets:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "8333"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  provision:
+    <<: *app-image
+    networks: [storage]
+    command: ["python", "-m", "app.bootstrap.provision"]
+    volumes:
+      - db-admin:/run/tgtree/db-admin:ro
+      - db-migration:/run/tgtree/db-migration:ro
+      - app-secrets:/run/tgtree/app:ro
+      - s3-identity:/run/tgtree/s3:ro
+    depends_on:
+      db:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_healthy
+
+  app:
+    <<: *app-image
+    networks: [default, storage]
+    ports:
+      - "8080:8000"
+    volumes:
+      - app-secrets:/run/tgtree/app:ro
+      - bot-secret:/run/tgtree/bot:ro
+    depends_on:
+      provision:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.healthcheck"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  bot:
+    pull_policy: build
+    build:
+      context: .
+      dockerfile: src/bot/Dockerfile
+    volumes:
+      - bot-secret:/run/tgtree/bot:ro
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+
+networks:
+  storage:
+    internal: true
+
+volumes:
+  db-admin:
+  db-migration:
+  app-secrets:
+  bot-secret:
+  s3-identity:
+  db-data:
+  media-data:

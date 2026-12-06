@@ -1,0 +1,41 @@
+{% macro room_art(art) %}
+{% set x, y, width, height = art.snow_bounds %}
+{% set pool_x, pool_y, pool_rx, pool_ry = art.lamp_pool %}
+{% set shade_x, shade_y, shade_rx, shade_ry = art.lamp_shade %}
+<svg class="room-art" viewBox="0 0 1672 941" style="--room-ratio: 1.7768">
+    <defs>
+        <clipPath id="room-window-panes">
+            <path d="{{ art.panes }}"/>
+        </clipPath>
+        <radialGradient id="room-lamp-pool">
+            <stop offset="0" stop-color="#ffbf6a" stop-opacity=".29"/>
+            <stop offset=".35" stop-color="#ff9d47" stop-opacity=".16"/>
+            <stop offset=".72" stop-color="#ff8d35" stop-opacity=".055"/>
+            <stop offset="1" stop-color="#ff8d35" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="room-lamp-shade">
+            <stop offset="0" stop-color="#ffe2a5" stop-opacity=".34"/>
+            <stop offset=".49" stop-color="#ffbf66" stop-opacity=".14"/>
+            <stop offset="1" stop-color="#ffad52" stop-opacity="0"/>
+        </radialGradient>
+    </defs>
+    <image href="/static/scene/assets/{{ art.asset }}" width="1672" height="941"/>
+    <g class="window-snow" clip-path="url(#room-window-panes)" data-x="{{ x }}" data-y="{{ y }}"
+       data-width="{{ width }}" data-height="{{ height }}"></g>
+    <g class="room-lamp">
+        <ellipse cx="{{ pool_x }}" cy="{{ pool_y }}" rx="{{ pool_rx }}" ry="{{ pool_ry }}" fill="url(#room-lamp-pool)"/>
+        <ellipse cx="{{ shade_x }}" cy="{{ shade_y }}" rx="{{ shade_rx }}" ry="{{ shade_ry }}" fill="url(#room-lamp-shade)"/>
+    </g>
+</svg>
+{% endmacro %}
+
+<div class="room-backdrop" aria-hidden="true" data-room="{{ room_scene }}"
+     data-wind-strength="{{ snow_wind.wind_strength }}" data-gust-strength="{{ snow_wind.gust_strength }}"
+     data-wind-chaos="{{ snow_wind.wind_chaos }}">
+    {{ room_art(rooms[room_scene]) }}
+</div>
+{% if not preview %}
+    {% for scene, art in rooms.items() %}
+    <template data-room-scene="{{ scene }}">{{ room_art(art) }}</template>
+    {% endfor %}
+{% endif %}

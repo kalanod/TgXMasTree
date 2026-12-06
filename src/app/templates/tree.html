@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Новогодняя ёлка</title>
+    <link rel="stylesheet" href="/static/scene/scene.css">
+    <script type="module" src="/static/scene/room-effects.js"></script>
+    <script type="module" src="/static/scene/scene.js"></script>
+    {% if not preview %}<script type="module" src="/static/scene/tree-display.js"></script>{% endif %}
+</head>
+<body>
+    {% include "room.html" %}
+    <main class="scene">
+        <div class="tree-stage">
+            <div class="tree" role="img" aria-label="Новогодняя ель с красной звездой и цветной гирляндой">
+                <img class="tree__image" src="/static/scene/assets/spruce.webp" width="{{ tree_width }}" height="{{ tree_height }}" alt="">
+                <svg class="garland" viewBox="0 0 {{ tree_width }} {{ tree_height }}" aria-hidden="true">
+                    <path data-bulbs="6" d="M398 289 Q476 350 631 326"/>
+                    <path data-bulbs="9" d="M302 451 Q517 548 734 458"/>
+                    <path data-bulbs="12" d="M224 626 Q522 771 803 625"/>
+                    <path data-bulbs="14" d="M151 822 Q503 994 866 810"/>
+                    <path data-bulbs="16" d="M98 1012 Q522 1201 924 1003"/>
+                    <path data-bulbs="18" d="M62 1215 Q528 1420 960 1206"/>
+                </svg>
+                <div class="ornaments" data-width="{{ tree_width }}" data-height="{{ tree_height }}" data-capacity="{{ capacity }}" aria-hidden="true">
+                    {% for slot in slots if slot.id in samples %}
+                    {% set sample, plays = samples[slot.id] %}
+                    <div class="ornament" data-slot-id="{{ slot.id }}"
+                         data-preview-x="{{ slot.x }}" data-preview-y="{{ slot.y }}" data-preview-diameter="{{ slot.diameter }}"
+                         style="--slot-x: {{ 100 * slot.x / tree_width }}%; --slot-y: {{ 100 * slot.y / tree_height }}%; --diameter: {{ 100 * slot.diameter / tree_width }}%; --phase: {{ slot.id * -0.57 }}s;">
+                        <div class="ornament__pendulum">
+                            <span class="ornament__cap"></span>
+                            <div class="ornament__glass">
+                                <img src="/static/scene/assets/{{ sample }}.webp" width="240" height="240" alt="">
+                                {% if plays %}<video muted loop playsinline preload="none" data-src="/static/scene/assets/{{ sample }}.mp4" aria-hidden="true"></video>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% if not preview %}<div class="ornament-effects" aria-hidden="true"></div>{% endif %}
+            </div>
+        </div>
+
+        {% if not preview %}
+        <template id="live-ornament">
+            <div class="ornament">
+                <div class="ornament__pendulum">
+                    <span class="ornament__cap"></span>
+                    <div class="ornament__glass">
+                        <img alt="">
+                        <video muted playsinline preload="none"></video>
+                    </div>
+                    <span class="ornament__number"></span>
+                </div>
+            </div>
+        </template>
+        {% endif %}
+
+        <aside class="card" data-bot="{{ bot_username or '' }}" aria-labelledby="card-title">
+            {% if bot_username %}
+            <h2 id="card-title">Повесить шарик</h2>
+            {% if not preview %}<p class="tree-occupancy" hidden></p>{% endif %}
+            <a class="bot-link" href="https://t.me/{{ bot_username }}">
+                <img class="qr" src="/scene/telegram-qr.svg" width="176" height="176" alt="QR-код бота">
+                <span>@{{ bot_username }}</span>
+            </a>
+            {% else %}
+            <h2 id="card-title">Подключить бота</h2>
+            <p>Бот ещё не настроен. Выполните на сервере:</p>
+            <code>docker compose exec app tgtree init</code>
+            {% endif %}
+            {% if preview %}
+            <p class="preview"><a href="/">Выйти из предпросмотра</a></p>
+            {% elif not bot_username %}
+            <p class="preview"><a href="/?preview=1">Посмотреть ёлку с примерами</a></p>
+            {% endif %}
+        </aside>
+    </main>
+</body>
+</html>
